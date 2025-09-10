@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LET'S DO IT — Lista Studentesca</title>
+  <meta name="description" content="Sito ufficiale della lista studentesca LET'S DO IT. Organigramma, modalità di voto e registro assemblee." />
+  <style>
+    :root{
+      --bg:#0f1720;
+      --card:#0b1220;
+      --accent1:#4dd6ff; /* azzurrino */
+      --accent2:#a14bff; /* viola */
+      --muted:#9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      --maxw:1100px;
+      --radius:14px;
+      --gap:16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg, #0b0f16 0%, #111827 100%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      line-height:1.45;
+      padding-bottom:40px;
+      -webkit-font-feature-settings: "tnum";
+      font-feature-settings: "tnum";
+    }
+    a{color:inherit; text-decoration:none}
+    .container{max-width:var(--maxw); margin:0 auto; padding:0 18px;}
+
+    /* header (fix: rimosso la linea e forzata composizione hw per evitare flicker) */
+    header.site-header{
+      position:sticky; top:0; z-index:40;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(15,20,32,0.6), rgba(15,20,32,0.35));
+      box-shadow: 0 6px 20px rgba(2,6,12,0.35);
+      will-change: transform, opacity;
+      transform: translateZ(0); /* forziamo composizione hw */
+      border-bottom: none; /* rimosso per evitare la linea visibile */
+    }
+    .header-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 0;}
+    #logo{height:56px; width:auto; border-radius:8px; box-shadow: 0 6px 18px rgba(12,18,30,0.6);}
+    nav{display:flex;align-items:center;gap:12px}
+    .menu{display:flex;gap:12px;list-style:none;margin:0;padding:0;transition:opacity .18s, transform .18s}
+    .menu a{padding:8px 12px;border-radius:9px;transition:all .18s;font-weight:600}
+    .menu a:hover{transform:translateY(-3px); box-shadow: 0 6px 18px rgba(12,18,30,0.4)}
+    .burger{display:none;background:none;border:0;color:inherit;font-size:20px;padding:8px;border-radius:8px}
+
+    /* hero */
+    .hero{padding:56px 0 36px;text-align:center}
+    .hero .kicker{display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#06101a;font-weight:700;margin-bottom:14px}
+    h1{font-size:36px;margin:6px 0 6px;letter-spacing:1px}
+    p.lead{max-width:850px;margin:8px auto 18px;color:var(--muted)}
+
+    .btn{
+      display:inline-block;padding:10px 18px;border-radius:12px;font-weight:700;
+      background:linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:#041319; margin:8px; box-shadow: 0 8px 28px rgba(40,20,80,0.18);
+    }
+    .btn-ghost{
+      background:transparent;border:1px solid rgba(255,255,255,0.06); color:var(--accent1);
+      padding:9px 16px;
+    }
+
+    /* sections */
+    section{padding:28px 0}
+    .card{background:var(--card); border-radius:12px; padding:14px; box-shadow: 0 6px 18px rgba(2,6,12,0.6); border: 1px solid rgba(255,255,255,0.02)}
+    .cards{display:flex;gap:12px;flex-wrap:wrap}
+
+    /* organigramma cards */
+    .person{
+      width:220px; min-height:110px; display:flex; gap:12px; align-items:center;
+      padding:12px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .person img{width:56px;height:56px;border-radius:999px;object-fit:cover;border:2px solid rgba(255,255,255,0.04)}
+    .person h4{margin:0;font-size:15px}
+    .person p{margin:0;color:var(--muted);font-size:13px}
+
+    /* assemblee list */
+    .assemblea{margin-bottom:12px;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02))}
+    .assemblea .title{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* admin forms */
+    .admin-forms{margin-top:12px;padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,0.04)}
+    label{display:block;font-size:13px;margin-top:6px;color:var(--muted)}
+    input[type="text"], textarea, input[type="date"]{
+      width:100%; padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit;
+      margin-top:6px;
+    }
+    .muted-note{font-size:12px;color:var(--muted);margin-top:6px}
+
+    footer{padding:22px 0;margin-top:26px;text-align:center;color:var(--muted)}
+
+    /* responsive + menu open/close (soft transition, evita flicker) */
+    @media(max-width:880px){
+      .menu{display:flex; position:absolute; right:18px; top:70px; background:linear-gradient(180deg, rgba(6,8,12,0.9), rgba(6,8,12,0.95)); padding:10px; border-radius:12px; flex-direction:column; opacity:0; transform:translateY(-8px); pointer-events:none;}
+      .menu.open{ opacity:1; transform:translateY(0); pointer-events:auto; }
+      .burger{display:inline-block}
+      .person{width:100%}
+      h1{font-size:28px}
+    }
+
+    .accent-ring{display:inline-block;padding:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent1),var(--accent2));box-shadow: 0 6px 30px rgba(70,30,140,0.08)}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <img id="logo" src="logo.jpg" alt="LET'S DO IT — logo" />
+      <nav aria-label="Main navigation">
+        <button class="burger" id="burger" aria-expanded="false" aria-controls="menu">☰</button>
+        <ul class="menu" id="menu" role="menu">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#chisiamo">Chi siamo</a></li>
+          <li><a href="#organigramma">Organigramma</a></li>
+          <li><a href="#modalitavoto">Modalità di voto</a></li>
+          <li><a href="#assemblee">Assemblee</a></li>
+          <li><a href="#contatti">Contatti</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="hero">
+      <span class="kicker">LET'S DO IT</span>
+      <h1>La nostra lista studentesca — facciamo la differenza</h1>
+      <p class="lead">Benvenuti! Questo è lo spazio ufficiale della lista. Qui trovi l'organigramma, le modalità di voto e il registro delle assemblee. Il sito è pensato per essere semplice, chiaro e aggiornabile facilmente.</p>
+      <a class="btn" href="#organigramma">Organigramma</a>
+      <a class="btn btn-ghost" href="#assemblee">Assemblee</a>
+    </section>
+
+    <section id="chisiamo">
+      <h2>Chi siamo</h2>
+      <div class="card">
+        <p>LET'S DO IT è una lista studentesca nata per rappresentare gli studenti con proposte concrete e ascolto. Nel sito potete trovare i membri eletti, le idee in programma e il calendario delle assemblee.</p>
+        <p class="muted-note">Suggerimento: sostituisci questo testo con la presentazione ufficiale della lista e il manifesto.</p>
+      </div>
+    </section>
+
+    <section id="organigramma">
+      <h2>Organigramma</h2>
+      <div id="orgList" class="cards" aria-live="polite">
+        <!-- Render dinamicamente -->
+      </div>
+
+      <div id="orgAdmin" class="admin-forms hidden">
+        <h3>Aggiungi / Modifica membro</h3>
+        <label>Nome e cognome<input id="orgName" type="text" placeholder="Es. Mario Rossi" /></label>
+        <label>Ruolo<input id="orgRole" type="text" placeholder="Es. Presidente" /></label>
+        <label>Link foto (opzionale)<input id="orgPhoto" type="text" placeholder="URL immagine o nome file" /></label>
+        <button id="saveOrgBtn" class="btn">Salva membro</button>
+        <p class="muted-note">I dati vengono salvati su Supabase. Se non hai configurato Supabase, usiamo temporaneamente localStorage.</p>
+      </div>
+    </section>
+
+    <section id="modalitavoto">
+      <h2>Modalità di voto</h2>
+      <div class="card">
+        <p class="small">Di seguito una descrizione delle modalità di voto più usate. Adatta secondo il regolamento della tua scuola:</p>
+        <ul>
+          <li><strong>Voto in presenza (urna cartacea):</strong> votazione tradizionale con schede e urna, controlli all'ingresso.</li>
+          <li><strong>Voto elettronico:</strong> tramite piattaforma certificata (consigliabile usare servizi scolastici ufficiali o provider certificati per garantire privacy e sicurezza).</li>
+          <li><strong>Deleghe/firmato:</strong> solo se consentito dal regolamento della scuola.</li>
+        </ul>
+        <p class="muted-note">Se prevedete votazioni online, dovremo valutare la sicurezza e un backend che registri i voti in modo non modificabile: posso aiutare a progettare la soluzione.</p>
+      </div>
+    </section>
+
+    <section id="assemblee">
+      <h2>Registro Assemblee</h2>
+      <div id="assembleeList" aria-live="polite">
+        <!-- Render dinamicamente -->
+      </div>
+
+      <div id="assembleeAdmin" class="admin-forms hidden">
+        <h3>Aggiungi Assemblea</h3>
+        <label>Data<input id="assDate" type="date" /></label>
+        <label>Titolo<input id="assTitle" type="text" placeholder="Titolo assemblea" /></label>
+        <label>Breve riassunto<textarea id="assSummary" rows="4" placeholder="Breve riassunto..."></textarea></label>
+        <button id="saveAssBtn" class="btn">Aggiungi assemblea</button>
+        <p class="muted-note">Gli elementi qui creati saranno visibili pubblicamente (non sono protetti a meno che non implementiamo restrizioni più complesse lato server).</p>
+      </div>
+    </section>
+
+    <section id="contatti">
+      <h2>Contatti</h2>
+      <div class="card">
+        <p>Per info generali o segnalazioni: <strong>letsdoit@example.com</strong> (sostituisci con la mail ufficiale della lista).</p>
+        <p class="muted-note">Se vuoi, posso aggiungere moduli di contatto, integrazione con Google Forms o sistema interno su richiesta.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="small">Sito generato come bozza — LET'S DO IT • <span class="accent-ring">Azzurro ↔ Viola</span></div>
+      <div style="margin-top:8px">
+        <button id="adminBtn" class="btn btn-ghost">Entra in modalità Admin</button>
+        <button id="signOutBtn" class="btn btn-ghost hidden">Logout</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- SCRIPT: modulo ES (Supabase + logica) -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    /* ================================
+       CONFIG: metti qui i tuoi dati
+       ================================ */
+    const SUPABASE_URL = 'https://qnubcvibwrwerrprlngu.supabase.co'; // <--- cambia
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFudWJjdmlid3J3ZXJycHJsbmd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc1MzY3NzEsImV4cCI6MjA3MzExMjc3MX0.e_ZEtNGZc3F9Ufe4ZkuQORmSMDwednr7S7lHdRew3ak'; // <--- cambia
+
+    const useSupabase = SUPABASE_URL && !SUPABASE_URL.includes('YOUR') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('YOUR');
+
+    let supabase = null;
+    if(useSupabase){
+      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+    }
+
+    /* ================================
+       FALLBACK LOCAL STORAGE (se non config)
+       ================================ */
+    const ORG_KEY = 'letsdoit_org';
+    const ASS_KEY = 'letsdoit_assemblee';
+    const defaultOrg = [
+      { id: 'local-1', name:'Nome Cognome', role:'Capogruppo', photo_url:'' },
+      { id: 'local-2', name:'Studente Esempio', role:'Vice', photo_url:'' }
+    ];
+    const defaultAss = [
+      { id: 'local-a1', date:'2025-08-01', title:'Assemblea di presentazione', summary:'Prima assemblea: presentazione programma e raccolta idee.' }
+    ];
+
+    function loadJSON(key, fallback){
+      try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch(e){ return fallback; }
+    }
+    function saveJSON(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+
+    /* ================================
+       RENDER / CRUD: usa Supabase se presente, altrimenti localStorage
+       ================================ */
+
+    // ---------- ORGANIGRAMMA ----------
+    async function fetchOrg(){
+      if(useSupabase){
+        const { data, error } = await supabase.from('organigramma').select('*').order('created_at', { ascending: true });
+        if(error){ console.error('Supabase read org error', error); return loadJSON(ORG_KEY, defaultOrg); }
+        return data;
+      } else {
+        return loadJSON(ORG_KEY, defaultOrg);
+      }
+    }
+
+    async function insertOrg(item){
+      if(useSupabase){
+        const { data, error } = await supabase.from('organigramma').insert([{
+          name: item.name, role: item.role, photo_url: item.photo_url
+        }]).select().single();
+        if(error){ alert('Errore salvataggio: ' + error.message); throw error; }
+        return data;
+      } else {
+        const list = loadJSON(ORG_KEY, defaultOrg);
+        const id = 'local-' + Date.now();
+        const newItem = { id, ...item, created_at: new Date().toISOString() };
+        list.push(newItem);
+        saveJSON(ORG_KEY,list);
+        return newItem;
+      }
+    }
+
+    async function updateOrgById(id, changes){
+      if(useSupabase){
+        const { data, error } = await supabase.from('organigramma').update(changes).eq('id', id).select().single();
+        if(error){ alert('Errore aggiornamento: '+error.message); throw error; }
+        return data;
+      } else {
+        const list = loadJSON(ORG_KEY, defaultOrg);
+        const i = list.findIndex(x=>x.id===id);
+        if(i>=0){ list[i] = {...list[i], ...changes}; saveJSON(ORG_KEY,list); return list[i]; }
+      }
+    }
+
+    async function deleteOrgById(id){
+      if(useSupabase){
+        const { data, error } = await supabase.from('organigramma').delete().eq('id', id);
+        if(error){ alert('Errore eliminazione: '+error.message); throw error; }
+        return true;
+      } else {
+        let list = loadJSON(ORG_KEY, defaultOrg);
+        list = list.filter(x=>x.id!==id);
+        saveJSON(ORG_KEY,list);
+        return true;
+      }
+    }
+
+    // ---------- ASSEMBLEE ----------
+    async function fetchAssemblee(){
+      if(useSupabase){
+        const { data, error } = await supabase.from('assemblee').select('*').order('date', { ascending: false });
+        if(error){ console.error('Supabase read assemblee error', error); return loadJSON(ASS_KEY, defaultAss); }
+        return data;
+      } else {
+        return loadJSON(ASS_KEY, defaultAss);
+      }
+    }
+
+    async function insertAssemblea(item){
+      if(useSupabase){
+        const { data, error } = await supabase.from('assemblee').insert([{
+          date: item.date, title: item.title, summary: item.summary
+        }]).select().single();
+        if(error){ alert('Errore salvataggio: ' + error.message); throw error; }
+        return data;
+      } else {
+        const list = loadJSON(ASS_KEY, defaultAss);
+        const id = 'local-' + Date.now();
+        const newItem = { id, ...item };
+        list.push(newItem);
+        saveJSON(ASS_KEY,list);
+        return newItem;
+      }
+    }
+
+    async function deleteAssembleaById(id){
+      if(useSupabase){
+        const { data, error } = await supabase.from('assemblee').delete().eq('id', id);
+        if(error){ alert('Errore eliminazione: '+error.message); throw error; }
+        return true;
+      } else {
+        let list = loadJSON(ASS_KEY, defaultAss);
+        list = list.filter(x=>x.id!==id);
+        saveJSON(ASS_KEY,list);
+        return true;
+      }
+    }
+
+    /* ================================
+       RENDER functions (DOM)
+       ================================ */
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m] }); }
+    function formatDate(d){ if(!d) return ''; const dd = new Date(d); if(isNaN(dd)) return d; return dd.toLocaleDateString('it-IT', {year:'numeric',month:'short',day:'numeric'}); }
+
+    async function renderOrg(){
+      const container = document.getElementById('orgList');
+      container.innerHTML = '<div class="small">Caricamento membri...</div>';
+      const data = await fetchOrg();
+      container.innerHTML = '';
+      (data || []).forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'person card';
+        const imgSrc = p.photo_url && p.photo_url.trim() ? p.photo_url : 'https://via.placeholder.com/120x120.png?text=Foto';
+        card.innerHTML = `
+          <img src="${imgSrc}" alt="${escapeHtml(p.name)}">
+          <div>
+            <h4>${escapeHtml(p.name)}</h4>
+            <p>${escapeHtml(p.role)}</p>
+            <div style="margin-top:8px">
+              <button data-id="${p.id}" class="btn btn-ghost editOrg">Modifica</button>
+              <button data-id="${p.id}" class="btn btn-ghost delOrg" style="margin-left:6px">Elimina</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+
+        card.querySelector('.delOrg').addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          if(confirm("Eliminare questo membro dall'organigramma?")) {
+            await deleteOrgById(id);
+            await renderOrg();
+          }
+        });
+
+        card.querySelector('.editOrg').addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          // riempi form con i dati correnti
+          document.getElementById('orgName').value = p.name;
+          document.getElementById('orgRole').value = p.role;
+          document.getElementById('orgPhoto').value = p.photo_url || '';
+          document.getElementById('saveOrgBtn').dataset.editId = id;
+          // mostra admin forms
+          showAdminForms(true);
+        });
+      });
+    };
+
+    async function renderAssemblee(){
+      const list = document.getElementById('assembleeList');
+      list.innerHTML = '<div class="small">Caricamento assemblee...</div>';
+      const data = await fetchAssemblee();
+      list.innerHTML = '';
+      (data || []).forEach((a) => {
+        const item = document.createElement('div');
+        item.className = 'assemblea card';
+        item.innerHTML = `
+          <div class="title">
+            <div>
+              <strong>${escapeHtml(a.title)}</strong>
+              <div class="small">${formatDate(a.date)}</div>
+            </div>
+            <div>
+              <button data-id="${a.id}" class="btn btn-ghost view-ass">Apri</button>
+              <button data-id="${a.id}" class="btn btn-ghost del-ass">Elimina</button>
+            </div>
+          </div>
+          <div class="summary hidden" id="sum-${a.id}" style="margin-top:10px">${escapeHtml(a.summary)}</div>
+        `;
+        list.appendChild(item);
+
+        item.querySelector('.view-ass').addEventListener('click', (e) => {
+          const el = item.querySelector('.summary');
+          el.classList.toggle('hidden');
+        });
+        item.querySelector('.del-ass').addEventListener('click', async (ev) => {
+          const id = ev.currentTarget.dataset.id;
+          if(confirm('Eliminare questa assemblea?')) {
+            await deleteAssembleaById(id);
+            await renderAssemblee();
+          }
+        });
+      });
+    }
+
+    /* ================================
+       Admin UI + auth
+       ================================ */
+    let isAdmin = false;
+
+    function showAdminForms(show){
+      document.getElementById('orgAdmin').classList.toggle('hidden', !show);
+      document.getElementById('assembleeAdmin').classList.toggle('hidden', !show);
+      document.getElementById('signOutBtn').classList.toggle('hidden', !show);
+    }
+
+    // Bottone Admin: login semplice (email + password)
+    document.getElementById('adminBtn').addEventListener('click', async () => {
+      if(useSupabase){
+        const email = prompt('Email admin (es. tu@esempio.com)');
+        if(!email) return;
+        const password = prompt('Password admin');
+        if(!password) return;
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if(error){ alert('Errore login: ' + error.message); return; }
+        // dopo login verifica admin
+        await checkAdmin();
+      } else {
+        // fallback: password locale
+        const pwd = prompt('Modalità offline: inserisci password locale (default 1234)');
+        if(pwd === '1234'){ showAdminForms(true); isAdmin = true; alert('Modalità admin locale attivata'); }
+        else alert('Password errata');
+      }
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if(useSupabase){ await supabase.auth.signOut(); }
+      isAdmin = false;
+      showAdminForms(false);
+      alert('Logout effettuato');
+    });
+
+    async function checkAdmin(){
+      if(!useSupabase) return;
+      const { data: { user } } = await supabase.auth.getUser();
+      if(!user) return;
+      // controlla se esiste nella tabella admins
+      const { data, error } = await supabase.from('admins').select('id').eq('id', user.id).maybeSingle();
+      if(error){ console.error('checkAdmin error', error); return; }
+      if(data && data.id){
+        isAdmin = true;
+        showAdminForms(true);
+        alert('Bentornato admin: ' + (user.email || ''));
+      } else {
+        isAdmin = false;
+        showAdminForms(false);
+        alert('Accesso eseguito ma non sei admin. Per diventare admin esegui la query SQL sul pannello Supabase (v. guida).');
+      }
+    }
+
+    // reagisci a cambi di stato auth
+    if(useSupabase){
+      supabase.auth.onAuthStateChange((event, session) => {
+        if(session && session.user){ checkAdmin(); }
+        else { isAdmin = false; showAdminForms(false); }
+      });
+    }
+
+    /* ================================
+       Eventi bottone salva
+       ================================ */
+    document.getElementById('saveOrgBtn').addEventListener('click', async (ev) => {
+      if(!isAdmin){ return alert('Devi essere admin per modificare.'); }
+      const name = document.getElementById('orgName').value.trim();
+      const role = document.getElementById('orgRole').value.trim();
+      const photo = document.getElementById('orgPhoto').value.trim();
+      if(!name || !role) return alert('Compila almeno nome e ruolo.');
+      const editId = ev.currentTarget.dataset.editId;
+      if(editId){
+        await updateOrgById(editId, { name, role, photo_url: photo });
+        ev.currentTarget.dataset.editId = '';
+      } else {
+        await insertOrg({ name, role, photo_url: photo });
+      }
+      document.getElementById('orgName').value='';
+      document.getElementById('orgRole').value='';
+      document.getElementById('orgPhoto').value='';
+      await renderOrg();
+    });
+
+    document.getElementById('saveAssBtn').addEventListener('click', async () => {
+      if(!isAdmin){ return alert('Devi essere admin per aggiungere assemblee.'); }
+      const date = document.getElementById('assDate').value;
+      const title = document.getElementById('assTitle').value.trim();
+      const summary = document.getElementById('assSummary').value.trim();
+      if(!date || !title || !summary) return alert('Compila tutti i campi dell\'assemblea.');
+      await insertAssemblea({ date, title, summary });
+      document.getElementById('assDate').value=''; document.getElementById('assTitle').value=''; document.getElementById('assSummary').value='';
+      await renderAssemblee();
+    });
+
+    /* ================================
+       NAV & MOBILE MENU (fix flicker: toggle class invece di display)
+       ================================ */
+    document.getElementById('burger').addEventListener('click', function(){
+      const menu = document.getElementById('menu');
+      const open = menu.classList.toggle('open');
+      this.setAttribute('aria-expanded', String(open));
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if(target){ e.preventDefault(); target.scrollIntoView({behavior:'smooth', block:'start'}); }
+        const menu = document.getElementById('menu');
+        menu.classList.remove('open');
+      });
+    });
+
+    /* ================================
+       INIT
+       ================================ */
+    (async function init(){
+      // se Supabase è configurato, prova a vedere se già siamo loggati
+      if(useSupabase){
+        try{ await checkAdmin(); } catch(e){ console.warn('init checkAdmin', e); }
+      } else {
+        // assicurati che ci siano dati fallback
+        if(!localStorage.getItem(ORG_KEY)) saveJSON(ORG_KEY, defaultOrg);
+        if(!localStorage.getItem(ASS_KEY)) saveJSON(ASS_KEY, defaultAss);
+      }
+      await renderOrg();
+      await renderAssemblee();
+    })();
+
+    /* ================================
+       NOTE: se vuoi resettare i dati locale:
+         localStorage.removeItem('letsdoit_org');
+         localStorage.removeItem('letsdoit_assemblee');
+       ================================ */
+  </script>
+</body>
+</html>
